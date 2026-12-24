@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Farm Expense & Scheme Tracker | KLE Tech Pilot</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans Kannada -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        kle: {
+                            red: '#A61C24',
+                            dark: '#82151B',
+                            light: '#FDF2F2',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans Kannada', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for clean tables */
+        ::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container (No alert() used) -->
+    <div id="toast-container" class="no-print fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+    <!-- Header & KLE Tech Branding -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="bg-kle-red text-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs font-medium">
+                <div class="flex items-center gap-2">
+                    <span class="font-bold tracking-wide">KLE TECHNOLOGICAL UNIVERSITY</span>
+                    <span class="hidden sm:inline opacity-75">| B. V. Bhoomaraddi Campus, Hubballi</span>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="bg-white/15 px-2.5 py-0.5 rounded-full">Batch B2 | Team 02</span>
+                    <span class="bg-amber-400 text-amber-950 px-2.5 py-0.5 rounded-full font-semibold flex items-center gap-1">
+                        <i data-lucide="info" class="w-3 h-3"></i>
+                        Illustrative pilot – sample data
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-kle-red text-white flex items-center justify-center font-extrabold text-sm shadow-sm shrink-0">
+                        KLE
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">
+                            Digital Farm Expense &amp; Scheme Tracker
+                        </h1>
+                        <p class="text-xs sm:text-sm font-medium text-kle-red">
+                            ಕೃಷಿ ವೆಚ್ಚ ಮತ್ತು ಕೃಷಿ ಯೋಜನೆಗಳ ಡಿಜಿಟಲ್ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Team & Location Meta -->
+                <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                    <span class="inline-flex items-center gap-1 bg-slate-100 px-2.5 py-1 rounded-lg font-medium">
+                        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-kle-red"></i>
+                        Amargol, Hubballi
+                    </span>
+                    <span class="inline-flex items-center gap-1 bg-slate-100 px-2.5 py-1 rounded-lg hidden lg:inline-flex" title="Spandana, Ashwitha, Apoorva, Sachin, Sharana, Vaibhav">
+                        <i data-lucide="users" class="w-3.5 h-3.5 text-slate-500"></i>
+                        Spandana, Ashwitha, Apoorva, Sachin, Sharana, Vaibhav
+                    </span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 flex-1 space-y-5">
+
+        <!-- Farmer Profile Card + Quick Actions Grid -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- Farmer Profile Card -->
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-lg shrink-0" id="farmer-avatar">
+                            BP
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h2 class="text-base font-bold text-slate-900" id="farmer-name">Basavaraj Patil</h2>
+                                <span class="text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">Farmer Profile</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-0.5" id="farmer-meta">Amargol • Crop: Jowar &amp; Cotton • Land: 3.5 Acres</p>
+                        </div>
+                    </div>
+                    <button onclick="openProfileModal()" class="no-print text-xs font-semibold text-kle-red hover:bg-kle-light px-2.5 py-1.5 rounded-lg transition-colors flex items-center gap-1 shrink-0" title="Switch or Edit Profile">
+                        <i data-lucide="user-cog" class="w-3.5 h-3.5"></i>
+                        Switch / Edit
+                    </button>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+                    <span>Pilot Scope: <strong class="text-slate-800">5 Illustrative Profiles</strong></span>
+                    <span class="text-slate-400">Sample Data Mode</span>
+                </div>
+            </div>
+
+            <!-- 3 Pressable Quick Action Cards -->
+            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <!-- Call Help Desk -->
+                <a href="tel:+918362378101" class="group bg-white hover:bg-emerald-50 rounded-2xl border border-slate-200 hover:border-emerald-300 p-4 shadow-sm transition-all flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center group-hover:scale-105 transition-transform">
+                            <i data-lucide="phone-call" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Tap to Call</span>
+                    </div>
+                    <div class="mt-3">
+                        <div class="text-sm font-bold text-slate-900">Call Help Desk</div>
+                        <div class="text-xs text-slate-600 mt-0.5">ಸಹಾಯವಾಣಿ: +91 836-2378101</div>
+                    </div>
+                </a>
+
+                <!-- View Govt Schemes -->
+                <button onclick="switchTab('schemes')" class="no-print text-left group bg-white hover:bg-blue-50 rounded-2xl border border-slate-200 hover:border-blue-300 p-4 shadow-sm transition-all flex flex-col justify-between">
+                    <div class="flex items-center justify-between w-full">
+                        <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center group-hover:scale-105 transition-transform">
+                            <i data-lucide="landmark" class="w-5 h-5"></i>
+                        </div>
+                        <i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all"></i>
+                    </div>
+                    <div class="mt-3">
+                        <div class="text-sm font-bold text-slate-900">View Govt Schemes</div>
+                        <div class="text-xs text-slate-600 mt-0.5">ಕೃಷಿ ಯೋಜನೆಗಳ ಮಾಹಿತಿ</div>
+                    </div>
+                </button>
+
+                <!-- Crop & Transport Updates -->
+                <button onclick="switchTab('updates')" class="no-print text-left group bg-white hover:bg-amber-50 rounded-2xl border border-slate-200 hover:border-amber-300 p-4 shadow-sm transition-all flex flex-col justify-between">
+                    <div class="flex items-center justify-between w-full">
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center group-hover:scale-105 transition-transform">
+                            <i data-lucide="truck" class="w-5 h-5"></i>
+                        </div>
+                        <i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 group-hover:text-amber-600 group-hover:translate-x-0.5 transition-all"></i>
+                    </div>
+                    <div class="mt-3">
+                        <div class="text-sm font-bold text-slate-900">Crop &amp; Transport</div>
+                        <div class="text-xs text-slate-600 mt-0.5">ಸಾರಿಗೆ ಮತ್ತು ಬೆಳೆ ಮಾಹಿತಿ</div>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- Primary Navigation Tabs -->
+        <nav class="no-print bg-white rounded-2xl border border-slate-200 p-1.5 shadow-sm flex overflow-x-auto gap-1" aria-label="Dashboard Tabs">
+            <button data-tab="expenses" onclick="switchTab('expenses')" class="tab-btn flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all bg-kle-red text-white shadow-sm">
+                <i data-lucide="receipt" class="w-4 h-4"></i>
+                <span>Expense Tracker</span>
+            </button>
+            <button data-tab="schemes" onclick="switchTab('schemes')" class="tab-btn flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all text-slate-600 hover:bg-slate-100">
+                <i data-lucide="landmark" class="w-4 h-4"></i>
+                <span>Govt Schemes</span>
+            </button>
+            <button data-tab="updates" onclick="switchTab('updates')" class="tab-btn flex-1 min-w-[150px] py-2.5 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all text-slate-600 hover:bg-slate-100">
+                <i data-lucide="trending-up" class="w-4 h-4"></i>
+                <span>Crop &amp; Transport</span>
+            </button>
+            <button data-tab="feedback" onclick="switchTab('feedback')" class="tab-btn flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all text-slate-600 hover:bg-slate-100">
+                <i data-lucide="message-square-plus" class="w-4 h-4"></i>
+                <span>Pilot Feedback</span>
+            </button>
+        </nav>
+
+        <!-- TAB 1: FARM EXPENSE RECORD & LOGISTICS CHART -->
+        <section id="tab-expenses" class="tab-panel space-y-5 fade-in">
+            <!-- Summary Cards -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                <div class="col-span-2 sm:col-span-3 lg:col-span-1 bg-slate-900 text-white rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+                    <span class="text-xs font-medium text-slate-300">Grand Total / ಒಟ್ಟು ವೆಚ್ಚ</span>
+                    <div class="text-2xl font-extrabold mt-1" id="sum-total">₹15,150</div>
+                    <span class="text-[11px] text-slate-400 mt-1" id="entry-count">8 entries recorded</span>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+                    <div class="flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Seeds (ಬೀಜಗಳು)
+                    </div>
+                    <div class="text-lg font-bold text-slate-900 mt-1.5" id="sum-Seeds">₹2,400</div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+                    <div class="flex items-center gap-1.5 text-xs font-semibold text-blue-700">
+                        <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Fertilizers (ಗೊಬ್ಬರ)
+                    </div>
+                    <div class="text-lg font-bold text-slate-900 mt-1.5" id="sum-Fertilizers">₹3,800</div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+                    <div class="flex items-center gap-1.5 text-xs font-semibold text-violet-700">
+                        <span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span> Labour (ಕೂಲಿ)
+                    </div>
+                    <div class="text-lg font-bold text-slate-900 mt-1.5" id="sum-Labour">₹2,800</div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+                    <div class="flex items-center gap-1.5 text-xs font-semibold text-amber-700">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Transport (ಸಾರಿಗೆ)
+                    </div>
+                    <div class="text-lg font-bold text-slate-900 mt-1.5" id="sum-Transportation">₹4,750</div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+                    <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                        <span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span> Other (ಇತರ)
+                    </div>
+                    <div class="text-lg font-bold text-slate-900 mt-1.5" id="sum-Other Costs">₹1,400</div>
+                </div>
+            </div>
+
+            <!-- Visual Expense Breakdown Chart -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900">Expense Breakdown / ವೆಚ್ಚದ ವಿವರಣೆ</h3>
+                        <p class="text-xs text-slate-500">Updates automatically when expenses are added, edited, or deleted</p>
+                    </div>
+                    <span class="text-xs font-semibold text-slate-500" id="chart-max-note">100% Live</span>
+                </div>
+                <!-- Stacked Horizontal Bar -->
+                <div class="w-full h-5 bg-slate-100 rounded-full overflow-hidden flex" id="stacked-bar"></div>
+                <!-- Legend with Percentages -->
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-3" id="chart-legend"></div>
+            </div>
+
+            <!-- Controls Bar: Filters, Search, Actions -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Farm Expense Record &amp; Logistics Chart</h3>
+                        <p class="text-xs text-slate-500">ಕೃಷಿ ಮತ್ತು ಸಾರಿಗೆ ವೆಚ್ಚದ ಕೋಷ್ಟಕ</p>
+                    </div>
+                    <div class="no-print flex flex-wrap items-center gap-2">
+                        <button onclick="openExpenseModal()" class="bg-kle-red hover:bg-kle-dark text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition-colors flex items-center gap-1.5">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            Add New Expense / ಹೊಸ ವೆಚ್ಚ
+                        </button>
+                        <button onclick="exportCSV()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-2.5 rounded-xl transition-colors flex items-center gap-1.5" title="Export to CSV">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            CSV
+                        </button>
+                        <button onclick="window.print()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-2.5 rounded-xl transition-colors flex items-center gap-1.5" title="Print Sheet">
+                            <i data-lucide="printer" class="w-4 h-4"></i>
+                            Print
+                        </button>
+                        <button onclick="resetSampleData()" class="bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-700 text-xs font-semibold px-3 py-2.5 rounded-xl transition-colors flex items-center gap-1.5" title="Reset to Default Sample Data">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            Reset
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Category Filter Pills & Search -->
+                <div class="no-print flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                    <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0" id="filter-pills">
+                        <button onclick="setFilter('All')" data-filter="All" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white whitespace-nowrap transition-colors">All (ಎಲ್ಲಾ)</button>
+                        <button onclick="setFilter('Seeds')" data-filter="Seeds" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap transition-colors">Seeds (ಬೀಜ)</button>
+                        <button onclick="setFilter('Fertilizers')" data-filter="Fertilizers" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap transition-colors">Fertilizers (ಗೊಬ್ಬರ)</button>
+                        <button onclick="setFilter('Labour')" data-filter="Labour" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap transition-colors">Labour (ಕೂಲಿ)</button>
+                        <button onclick="setFilter('Transportation')" data-filter="Transportation" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap transition-colors">Transportation (ಸಾರಿಗೆ)</button>
+                        <button onclick="setFilter('Other Costs')" data-filter="Other Costs" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap transition-colors">Other (ಇತರ)</button>
+                    </div>
+                    <div class="relative w-full lg:w-64">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="search-input" oninput="renderExpenses()" placeholder="Search item, transport..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-kle-red/30 focus:border-kle-red">
+                    </div>
+                </div>
+
+                <!-- Data Table -->
+                <div class="overflow-x-auto -mx-4 sm:mx-0">
+                    <table class="w-full text-left border-collapse min-w-[700px]">
+                        <thead>
+                            <tr class="bg-slate-50 border-y border-slate-200 text-[11px] uppercase tracking-wider text-slate-500 font-bold">
+                                <th class="py-3 px-4">Date / ದಿನಾಂಕ</th>
+                                <th class="py-3 px-4">Category / ವರ್ಗ</th>
+                                <th class="py-3 px-4">Item &amp; Description / ವಿವರಣೆ</th>
+                                <th class="py-3 px-4">Transport / ಸಾರಿಗೆ ವಿವರ</th>
+                                <th class="py-3 px-4 text-right">Amount / ಮೊತ್ತ</th>
+                                <th class="no-print py-3 px-4 text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="expense-table-body" class="divide-y divide-slate-100 text-sm">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="empty-state" class="hidden py-10 text-center text-slate-500 text-sm">
+                    <i data-lucide="inbox" class="w-8 h-8 mx-auto text-slate-300 mb-2"></i>
+                    No expenses match your filter. Try clearing the search or add a new entry.
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: GOVERNMENT SCHEMES DIRECTORY -->
+        <section id="tab-schemes" class="tab-panel hidden space-y-4 fade-in">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <h2 class="text-lg font-extrabold text-slate-900">Government Schemes Directory</h2>
+                <p class="text-sm text-kle-red font-medium">ಕೃಷಿ ಯೋಜನೆಗಳ ಮಾಹಿತಿ — Official portals for farmers in Karnataka</p>
+                <p class="text-xs text-slate-500 mt-1">All links below open official government websites in a new tab. Verify eligibility with your local Raitha Samparka Kendra (RSK) or agricultural officer.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- PM-Kisan -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between hover:border-blue-300 transition-colors">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2.5 py-1 rounded-full">Income Support</span>
+                            <span class="text-sm font-extrabold text-emerald-700">₹6,000 / yr</span>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-900 mt-3">PM-KISAN Samman Nidhi</h3>
+                        <p class="text-xs font-medium text-slate-600">ಪ್ರಧಾನಮಂತ್ರಿ ಕಿಸಾನ್ ಸಮ್ಮಾನ್ ನಿಧಿ ಯೋಜನೆ</p>
+                        <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                            Direct income support of ₹6,000 per year in three equal installments (₹2,000 each) directly into the bank accounts of eligible landholding farmer families.
+                        </p>
+                        <div class="mt-3 text-xs text-slate-500 bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                            <strong class="text-slate-700">Documents needed:</strong> Aadhaar, Land Record (RTC/Pahani), Bank Passbook.
+                        </div>
+                    </div>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <a href="https://pmkisan.gov.in" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors">
+                            Open PM-KISAN
+                            <i data-lucide="external-link" class="w-4 h-4"></i>
+                        </a>
+                        <a href="tel:155261" class="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors">
+                            <i data-lucide="phone-call" class="w-3.5 h-3.5"></i> 155261
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Krishi Bhagya / Raita Mitra -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between hover:border-emerald-300 transition-colors">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full">Karnataka State</span>
+                            <span class="text-sm font-extrabold text-emerald-700">Pond Subsidy</span>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-900 mt-3">Raita Mitra &amp; Krishi Bhagya</h3>
+                        <p class="text-xs font-medium text-slate-600">ಕೃಷಿ ಭಾಗ್ಯ ಯೋಜನೆ (ಕೃಷಿ ಹೊಂಡ ಸಹಾಯಧನ)</p>
+                        <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                            Subsidy support for dryland farmers in Karnataka to construct farm ponds (Krishi Honda), polythene lining, diesel pump sets, and micro-irrigation systems.
+                        </p>
+                        <div class="mt-3 text-xs text-slate-500 bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                            <strong class="text-slate-700">Eligibility:</strong> Dryland farmers in Karnataka with minimum landholding; apply via RSK / FRUITS ID.
+                        </div>
+                    </div>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <a href="https://raitamitra.karnataka.gov.in" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition-colors">
+                            Open Raita Mitra
+                            <i data-lucide="external-link" class="w-4 h-4"></i>
+                        </a>
+                        <a href="tel:18004253553" class="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors">
+                            <i data-lucide="phone-call" class="w-3.5 h-3.5"></i> 1800-425-3553
+                        </a>
+                    </div>
+                </div>
+
+                <!-- PMFBY -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between hover:border-amber-300 transition-colors">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <span class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-full">Crop Insurance</span>
+                            <span class="text-sm font-extrabold text-amber-700">Risk Cover</span>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-900 mt-3">PM Fasal Bima Yojana (PMFBY)</h3>
+                        <p class="text-xs font-medium text-slate-600">ಪ್ರಧಾನಮಂತ್ರಿ ಫಸಲ್ ಬಿಮಾ ಯೋಜನೆ (ಬೆಳೆ ವಿಮೆ)</p>
+                        <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                            Affordable crop insurance against drought, floods, pests, and post-harvest losses. Farmers pay a nominal premium (2% Kharif, 1.5% Rabi).
+                        </p>
+                        <div class="mt-3 text-xs text-slate-500 bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                            <strong class="text-slate-700">Tip:</strong> Check seasonal enrollment deadlines at your local bank or CSC center.
+                        </div>
+                    </div>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <a href="https://pmfby.gov.in" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold transition-colors">
+                            Open PMFBY
+                            <i data-lucide="external-link" class="w-4 h-4"></i>
+                        </a>
+                        <a href="tel:14447" class="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors">
+                            <i data-lucide="phone-call" class="w-3.5 h-3.5"></i> 14447
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Seed & Tractor Subsidy -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between hover:border-violet-300 transition-colors">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <span class="bg-violet-100 text-violet-800 text-xs font-bold px-2.5 py-1 rounded-full">Inputs &amp; Machinery</span>
+                            <span class="text-sm font-extrabold text-violet-700">Subsidized</span>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-900 mt-3">Seed &amp; Tractor Subsidies</h3>
+                        <p class="text-xs font-medium text-slate-600">ಬೀಜ ಮತ್ತು ಟ್ರ್ಯಾಕ್ಟರ್ / ಕೃಷಿ ಯಂತ್ರೋಪಕರಣ ಸಹಾಯಧನ</p>
+                        <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                            Subsidized certified seeds, fertilizers, tractors, power tillers, and sprayers through the Sub-Mission on Agricultural Mechanization (SMAM) and Karnataka RSKs.
+                        </p>
+                        <div class="mt-3 text-xs text-slate-500 bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                            <strong class="text-slate-700">Local Contact:</strong> Visit Amargol / Hubballi Raitha Samparka Kendra (RSK) with FRUITS ID.
+                        </div>
+                    </div>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <a href="https://agricoop.nic.in" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold transition-colors">
+                            Explore Subsidies
+                            <i data-lucide="external-link" class="w-4 h-4"></i>
+                        </a>
+                        <a href="tel:18001801551" class="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors">
+                            <i data-lucide="phone-call" class="w-3.5 h-3.5"></i> 1800-180-1551
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: LIVE CROP & TRANSPORTATION UPDATES -->
+        <section id="tab-updates" class="tab-panel hidden space-y-5 fade-in">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg font-extrabold text-slate-900">Crop &amp; Transportation Updates</h2>
+                    <p class="text-sm text-kle-red font-medium">ಸಾರಿಗೆ ಮತ್ತು ಬೆಳೆ ಮಾಹಿತಿ — Hubballi APMC &amp; Local Logistics</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-semibold bg-amber-100 text-amber-800 px-3 py-1.5 rounded-full">
+                        Illustrative Market Rates
+                    </span>
+                    <a href="https://enam.gov.in/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-1.5 rounded-full transition-colors">
+                        Live Mandi Rates (eNAM)
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Left Column: APMC Prices & Fuel/Freight -->
+                <div class="lg:col-span-7 space-y-4">
+                    <!-- APMC Crop Prices -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                                <i data-lucide="sprout" class="w-4 h-4 text-emerald-600"></i>
+                                Hubballi APMC Crop Prices (Modal)
+                            </h3>
+                            <span class="text-[11px] text-slate-400">Sample Data</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+                                <div class="text-xs font-semibold text-emerald-800">Jowar / ಜೋಳ</div>
+                                <div class="text-xl font-extrabold text-slate-900 mt-1">₹2,850<span class="text-xs font-medium text-slate-500"> /qtl</span></div>
+                                <div class="text-[11px] text-emerald-700 mt-1 flex items-center gap-1">
+                                    <i data-lucide="trending-up" class="w-3 h-3"></i> +₹50 vs last week
+                                </div>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                                <div class="text-xs font-semibold text-slate-700">Cotton / ಹತ್ತಿ</div>
+                                <div class="text-xl font-extrabold text-slate-900 mt-1">₹6,900<span class="text-xs font-medium text-slate-500"> /qtl</span></div>
+                                <div class="text-[11px] text-slate-500 mt-1">Steady demand</div>
+                            </div>
+                            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
+                                <div class="text-xs font-semibold text-amber-800">Groundnut / ಶೇಂಗಾ</div>
+                                <div class="text-xl font-extrabold text-slate-900 mt-1">₹6,350<span class="text-xs font-medium text-slate-500"> /qtl</span></div>
+                                <div class="text-[11px] text-amber-700 mt-1 flex items-center gap-1">
+                                    <i data-lucide="trending-up" class="w-3 h-3"></i> +₹120 vs last week
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fuel & Freight Snapshot -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
+                            <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                                <i data-lucide="truck" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs text-slate-500 font-medium">Local Mini-Truck / Tractor Rate</div>
+                                <div class="text-xl font-extrabold text-slate-900">₹22 <span class="text-xs font-normal text-slate-500">/ km</span></div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
+                            <div class="w-12 h-12 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+                                <i data-lucide="fuel" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs text-slate-500 font-medium">Diesel Rate (Hubballi)</div>
+                                <div class="text-xl font-extrabold text-slate-900">₹88.40 <span class="text-xs font-normal text-slate-500">/ L</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Local Transport Vendors -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+                            <i data-lucide="phone" class="w-4 h-4 text-emerald-600"></i>
+                            Sample Local Transport Vendors (Amargol - Hubballi)
+                        </h3>
+                        <div class="divide-y divide-slate-100">
+                            <div class="py-2.5 flex items-center justify-between gap-2">
+                                <div>
+                                    <div class="text-sm font-semibold text-slate-900">Manjunath Tractor Rentals</div>
+                                    <div class="text-xs text-slate-500">Tractor &amp; Trailer • Field to Storage (₹22/km)</div>
+                                </div>
+                                <a href="tel:+918362378101" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 shrink-0">
+                                    <i data-lucide="phone-call" class="w-3.5 h-3.5"></i> Call
+                                </a>
+                            </div>
+                            <div class="py-2.5 flex items-center justify-between gap-2">
+                                <div>
+                                    <div class="text-sm font-semibold text-slate-900">Shree Renuka Goods Tempo</div>
+                                    <div class="text-xs text-slate-500">Mini-Truck • Amargol to Hubballi APMC</div>
+                                </div>
+                                <a href="tel:+918362378101" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 shrink-0">
+                                    <i data-lucide="phone-call" class="w-3.5 h-3.5"></i> Call
+                                </a>
+                            </div>
+                            <div class="py-2.5 flex items-center justify-between gap-2">
+                                <div>
+                                    <div class="text-sm font-semibold text-slate-900">Ramesh Auto Cargo</div>
+                                    <div class="text-xs text-slate-500">Auto Rickshaw • Fertilizer / Seed Pickup</div>
+                                </div>
+                                <a href="tel:+918362378101" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 shrink-0">
+                                    <i data-lucide="phone-call" class="w-3.5 h-3.5"></i> Call
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Working Transport Cost Estimator -->
+                <div class="lg:col-span-5">
+                    <div class="bg-white rounded-2xl border-2 border-amber-200 p-5 shadow-sm sticky top-24">
+                        <div class="flex items-center gap-2 mb-1">
+                            <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
+                                <i data-lucide="calculator" class="w-4 h-4"></i>
+                            </div>
+                            <h3 class="text-base font-bold text-slate-900">Transport Cost Estimator</h3>
+                        </div>
+                        <p class="text-xs text-slate-500 mb-4">ಸಾರಿಗೆ ವೆಚ್ಚ ಲೆಕ್ಕಾಚಾರ — Calculate trip cost and add directly to your tracker.</p>
+
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Trip Description / ವಿವರಣೆ</label>
+                                <input type="text" id="est-desc" value="Mini-truck to Hubballi APMC" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-400">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Distance (km)</label>
+                                    <input type="number" id="est-km" value="15" min="1" step="0.5" oninput="calcTransport()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Rate (₹ / km)</label>
+                                    <input type="number" id="est-rate" value="22" min="1" step="1" oninput="calcTransport()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Extra Toll / Loading (₹, optional)</label>
+                                <input type="number" id="est-extra" value="0" min="0" oninput="calcTransport()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-400">
+                            </div>
+
+                            <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 mt-2 flex items-center justify-between">
+                                <span class="text-xs font-bold text-amber-900">Estimated Cost</span>
+                                <span class="text-2xl font-extrabold text-amber-950" id="est-total">₹330</span>
+                            </div>
+
+                            <button onclick="addEstimateToTracker()" class="w-full bg-kle-red hover:bg-kle-dark text-white font-semibold py-2.5 px-4 rounded-xl shadow-sm transition-colors flex items-center justify-center gap-2 text-sm">
+                                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                                Add to Expense Tracker
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: PILOT TESTING FEEDBACK SECTION -->
+        <section id="tab-feedback" class="tab-panel hidden space-y-5 fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Feedback Form -->
+                <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                    <h2 class="text-lg font-extrabold text-slate-900">Pilot Testing Feedback</h2>
+                    <p class="text-xs text-kle-red font-medium mb-4">ಪ್ರತಿಕ್ರಿಯೆ ಮತ್ತು ಸಲಹೆಗಳು — Team 02 Observation Form</p>
+
+                    <form id="feedback-form" onsubmit="submitFeedback(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-2">Is the sheet easy to use? (ಬಳಸಲು ಸುಲಭವಾಗಿದೆಯೇ?)</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="ease" value="Easy to Use" class="peer sr-only" checked>
+                                    <div class="text-center py-2.5 px-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 peer-checked:bg-emerald-50 peer-checked:border-emerald-500 peer-checked:text-emerald-800 transition-all">
+                                        Easy to Use<br><span class="text-[10px] font-normal">ಸುಲಭ</span>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="ease" value="Needs Help" class="peer sr-only">
+                                    <div class="text-center py-2.5 px-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 peer-checked:bg-amber-50 peer-checked:border-amber-500 peer-checked:text-amber-800 transition-all">
+                                        Needs Help<br><span class="text-[10px] font-normal">ಸಹಾಯ ಬೇಕು</span>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="ease" value="Unclear" class="peer sr-only">
+                                    <div class="text-center py-2.5 px-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 peer-checked:bg-rose-50 peer-checked:border-rose-500 peer-checked:text-rose-800 transition-all">
+                                        Unclear<br><span class="text-[10px] font-normal">ಗೊಂದಲ</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="fb-unclear" class="block text-xs font-bold text-slate-700 mb-1">Which field was unclear? (ಯಾವ ಭಾಗ ಗೊಂದಲವಾಯಿತು?)</label>
+                            <input type="text" id="fb-unclear" placeholder="e.g., Transport details, Date format, or None" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-kle-red/30 focus:border-kle-red">
+                        </div>
+
+                        <div>
+                            <label for="fb-suggestions" class="block text-xs font-bold text-slate-700 mb-1">Suggestions for improvement (ಸುಧಾರಣೆಗಾಗಿ ಸಲಹೆ)</label>
+                            <textarea id="fb-suggestions" rows="3" required placeholder="Share verbal feedback, observations, or feature requests..." class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-kle-red/30 focus:border-kle-red"></textarea>
+                        </div>
+
+                        <div>
+                            <label for="fb-name" class="block text-xs font-bold text-slate-700 mb-1">Farmer / Observer Name (ರೈತರು / ವಿದ್ಯಾರ್ಥಿ ಹೆಸರು)</label>
+                            <input type="text" id="fb-name" required placeholder="e.g., Spandana (Team 02)" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-kle-red/30 focus:border-kle-red">
+                        </div>
+
+                        <button type="submit" class="w-full bg-kle-red hover:bg-kle-dark text-white font-semibold py-2.5 px-4 rounded-xl shadow-sm transition-colors flex items-center justify-center gap-2 text-sm">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            Submit Pilot Feedback
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Submitted Feedback List -->
+                <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-base font-bold text-slate-900">Submitted Feedback Log</h3>
+                        <span class="text-xs font-semibold bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full" id="fb-count">0 entries</span>
+                    </div>
+                    <div id="feedback-list" class="space-y-3 flex-1 overflow-y-auto max-h-[420px] pr-1">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-8 py-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <div>
+                <strong class="text-slate-700">KLE Technological University, Hubballi</strong> • Batch B2 | Team 02
+            </div>
+            <div>
+                Spandana, Ashwitha, Apoorva, Sachin, Sharana, Vaibhav • <em>Illustrative pilot data only</em>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ADD / EDIT EXPENSE MODAL -->
+    <div id="expense-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden fade-in">
+            <div class="bg-kle-red text-white px-5 py-3.5 flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold" id="modal-title">Add New Expense</h3>
+                    <p class="text-[11px] opacity-85">ಹೊಸ ವೆಚ್ಚ ಸೇರಿಸಿ / ತಿದ್ದುಪಡಿ</p>
+                </div>
+                <button onclick="closeExpenseModal()" class="p-1 rounded-lg hover:bg-white/20 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="expense-form" onsubmit="saveExpense(event)" class="p-5 space-y-3.5">
+                <input type="hidden" id="exp-id">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Date / ದಿನಾಂಕ</label>
+                        <input type="date" id="exp-date" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-kle-red/30 focus:border-kle-red">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Amount (₹) / ಮೊತ್ತ</label>
+                        <input type="number" id="exp-amount" required min="1" step="any" placeholder="e.g. 1500" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-kle-red/30 focus:border-kle-red">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Category / ವೆಚ್ಚದ ವರ್ಗ</label>
+                    <select id="exp-category" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-kle-red/30 focus:border-kle-red">
+                        <option value="Seeds">Seeds (ಬೀಜಗಳು)</option>
+                        <option value="Fertilizers">Fertilizers (ಗೊಬ್ಬರ)</option>
+                        <option value="Labour">Labour (ಕೂಲಿ)</option>
+                        <option value="Transportation">Transportation (ಸಾರಿಗೆ ವೆಚ್ಚ)</option>
+                        <option value="Other Costs">Other Costs (ಇತರ ವೆಚ್ಚಗಳು)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Item &amp; Description / ವಿವರಣೆ</label>
+                    <input type="text" id="exp-item" required placeholder="e.g., Tractor Hire / Jowar Seeds" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-kle-red/30 focus:border-kle-red">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Transport Details / Logistics (Optional)</label>
+                    <input type="text" id="exp-transport" placeholder="e.g., 12 km, Toll paid, APMC Market" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-kle-red/30 focus:border-kle-red">
+                </div>
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeExpenseModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">Cancel</button>
+                    <button type="submit" class="px-5 py-2 text-xs font-semibold text-white bg-kle-red hover:bg-kle-dark rounded-xl shadow-sm transition-colors">Save Expense</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- FARMER PROFILE MODAL -->
+    <div id="profile-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden fade-in">
+            <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+                <h3 class="text-base font-bold">Switch / Edit Farmer Profile</h3>
+                <button onclick="closeProfileModal()" class="p-1 rounded-lg hover:bg-white/20 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-2">Quick Switch (Sample Pilot Profiles)</label>
+                    <div class="grid grid-cols-1 gap-1.5" id="sample-profiles-list">
+                        <!-- JS Populated -->
+                    </div>
+                </div>
+                <form id="profile-form" onsubmit="saveCustomProfile(event)" class="pt-3 border-t border-slate-100 space-y-3">
+                    <div class="text-xs font-bold text-slate-700">Or Edit Current Profile:</div>
+                    <input type="text" id="prof-name" required placeholder="Farmer Name" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" id="prof-crop" required placeholder="Crop(s)" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl">
+                        <input type="text" id="prof-land" required placeholder="Land (e.g. 3.5 Acres)" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl">
+                    </div>
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2.5 rounded-xl transition-colors">Update Profile</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- APPLICATION SCRIPT -->
+    <script>
+        // Storage Keys
+        const STORAGE_EXPENSES = 'kle_pilot_expenses_v1';
+        const STORAGE_FEEDBACK = 'kle_pilot_feedback_v1';
+        const STORAGE_PROFILE = 'kle_pilot_profile_v1';
+
+        // Default 8 Illustrative Sample Entries (Grand Total = ₹15,150)
+        const DEFAULT_EXPENSES = [
+            { id: '1', date: '2024-05-12', category: 'Seeds', item: 'Jowar Seeds (2 bags)', transport: '—', amount: 2400 },
+            { id: '2', date: '2024-05-18', category: 'Fertilizers', item: 'DAP & Urea (Cooperative)', transport: '—', amount: 3800 },
+            { id: '3', date: '2024-05-22', category: 'Labour', item: 'Sowing wages (4 workers)', transport: '—', amount: 2000 },
+            { id: '4', date: '2024-06-02', category: 'Transportation', item: 'Tractor Hire / ಬಾಡಿಗೆ (Field to Storage)', transport: '12 km', amount: 1500 },
+            { id: '5', date: '2024-06-15', category: 'Transportation', item: 'Tempo Truck to Hubballi APMC', transport: '25 km, Toll paid', amount: 2800 },
+            { id: '6', date: '2024-06-16', category: 'Labour', item: 'Loading & Unloading / ಲೋಡಿಂಗ್ ಕೂಲಿ', transport: 'APMC Market', amount: 800 },
+            { id: '7', date: '2024-06-20', category: 'Other Costs', item: 'Pesticides (ಕೀಟನಾಶಕ)', transport: '—', amount: 1200 },
+            { id: '8', date: '2024-06-24', category: 'Transportation', item: 'Auto Rickshaw for fertilizer pickup', transport: '8 km', amount: 450 }
+        ];
+
+        const SAMPLE_PROFILES = [
+            { name: 'Basavaraj Patil', village: 'Amargol', crop: 'Jowar & Cotton', land: '3.5 Acres' },
+            { name: 'Shivamma Gowda', village: 'Amargol', crop: 'Groundnut & Chilli', land: '2.0 Acres' },
+            { name: 'Mallappa Kulkarni', village: 'Amargol', crop: 'Cotton & Onion', land: '5.0 Acres' }
+        ];
+
+        const DEFAULT_FEEDBACK = [
+            {
+                id: 'fb-1',
+                ease: 'Easy to Use',
+                unclear: 'None',
+                suggestions: 'Kannada labels and worked examples make the transport costs easy to record.',
+                name: 'Spandana (Team 02 Observer)',
+                date: '2024-06-25'
+            }
+        ];
+
+        const CATEGORY_META = {
+            'Seeds':          { kn: 'ಬೀಜಗಳು', color: 'bg-emerald-500', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+            'Fertilizers':    { kn: 'ಗೊಬ್ಬರ', color: 'bg-blue-500', badge: 'bg-blue-50 text-blue-700 border-blue-200' },
+            'Labour':         { kn: 'ಕೂಲಿ', color: 'bg-violet-500', badge: 'bg-violet-50 text-violet-700 border-violet-200' },
+            'Transportation': { kn: 'ಸಾರಿಗೆ ವೆಚ್ಚ', color: 'bg-amber-500', badge: 'bg-amber-50 text-amber-800 border-amber-200' },
+            'Other Costs':    { kn: 'ಇತರ ವೆಚ್ಚಗಳು', color: 'bg-slate-500', badge: 'bg-slate-100 text-slate-700 border-slate-200' }
+        };
+
+        // App State
+        let expenses = [];
+        let feedbackList = [];
+        let currentProfile = SAMPLE_PROFILES[0];
+        let activeFilter = 'All';
+
+        // Initialize on load
+        window.onload = function () {
+            loadData();
+            renderProfile();
+            renderExpenses();
+            renderFeedback();
+            calcTransport();
+            lucide.createIcons();
+        };
+
+        // Load from localStorage safely
+        function loadData() {
+            try {
+                const storedExp = localStorage.getItem(STORAGE_EXPENSES);
+                expenses = storedExp ? JSON.parse(storedExp) : [...DEFAULT_EXPENSES];
+
+                const storedFb = localStorage.getItem(STORAGE_FEEDBACK);
+                feedbackList = storedFb ? JSON.parse(storedFb) : [...DEFAULT_FEEDBACK];
+
+                const storedProf = localStorage.getItem(STORAGE_PROFILE);
+                currentProfile = storedProf ? JSON.parse(storedProf) : { ...SAMPLE_PROFILES[0] };
+            } catch (e) {
+                expenses = [...DEFAULT_EXPENSES];
+                feedbackList = [...DEFAULT_FEEDBACK];
+                currentProfile = { ...SAMPLE_PROFILES[0] };
+            }
+        }
+
+        function saveExpensesToStorage() {
+            try {
+                localStorage.setItem(STORAGE_EXPENSES, JSON.stringify(expenses));
+            } catch (e) {
+                showToast('Could not save to local storage', 'error');
+            }
+        }
+
+        // Format currency in Indian style (₹15,150)
+        function formatINR(num) {
+            return '₹' + Number(num || 0).toLocaleString('en-IN');
+        }
+
+        // Toast Notification Helper
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bg = type === 'error' ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white';
+            toast.className = `${bg} px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 pointer-events-auto fade-in`;
+            toast.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle'}" class="w-4 h-4 shrink-0"></i><span>${msg}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        // Tab Switching
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                const isActive = btn.dataset.tab === tabId;
+                btn.className = isActive
+                    ? 'tab-btn flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all bg-kle-red text-white shadow-sm'
+                    : 'tab-btn flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all text-slate-600 hover:bg-slate-100';
+            });
+            lucide.createIcons();
+        }
+
+        // Profile Management
+        function renderProfile() {
+            const initials = currentProfile.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+            document.getElementById('farmer-avatar').textContent = initials || 'FM';
+            document.getElementById('farmer-name').textContent = currentProfile.name;
+            document.getElementById('farmer-meta').textContent = `${currentProfile.village || 'Amargol'} • Crop: ${currentProfile.crop} • Land: ${currentProfile.land}`;
+        }
+
+        function openProfileModal() {
+            const list = document.getElementById('sample-profiles-list');
+            list.innerHTML = SAMPLE_PROFILES.map((p, idx) => `
+                <button type="button" onclick="selectSampleProfile(${idx})" class="text-left px-3 py-2 rounded-xl border border-slate-200 hover:border-kle-red hover:bg-kle-light transition-colors">
+                    <div class="text-xs font-bold text-slate-900">${p.name}</div>
+                    <div class="text-[11px] text-slate-500">${p.village} • ${p.crop} • ${p.land}</div>
+                </button>
+            `).join('');
+            document.getElementById('prof-name').value = currentProfile.name;
+            document.getElementById('prof-crop').value = currentProfile.crop;
+            document.getElementById('prof-land').value = currentProfile.land;
+            document.getElementById('profile-modal').classList.remove('hidden');
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profile-modal').classList.add('hidden');
+        }
+
+        function selectSampleProfile(idx) {
+            currentProfile = { ...SAMPLE_PROFILES[idx] };
+            localStorage.setItem(STORAGE_PROFILE, JSON.stringify(currentProfile));
+            renderProfile();
+            closeProfileModal();
+            showToast(`Switched profile to ${currentProfile.name}`);
+        }
+
+        function saveCustomProfile(e) {
+            e.preventDefault();
+            currentProfile = {
+                name: document.getElementById('prof-name').value.trim(),
+                village: 'Amargol',
+                crop: document.getElementById('prof-crop').value.trim(),
+                land: document.getElementById('prof-land').value.trim()
+            };
+            localStorage.setItem(STORAGE_PROFILE, JSON.stringify(currentProfile));
+            renderProfile();
+            closeProfileModal();
+            showToast('Farmer profile updated');
+        }
+
+        // Expense Filtering & Rendering
+        function setFilter(cat) {
+            activeFilter = cat;
+            document.querySelectorAll('.filter-pill').forEach(btn => {
+                const isActive = btn.dataset.filter === cat;
+                btn.className = isActive
+                    ? 'filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white whitespace-nowrap transition-colors'
+                    : 'filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap transition-colors';
+            });
+            renderExpenses();
+        }
+
+        function renderExpenses() {
+            const query = (document.getElementById('search-input')?.value || '').toLowerCase().trim();
+
+            // Calculate totals across ALL expenses
+            const totals = { 'Seeds': 0, 'Fertilizers': 0, 'Labour': 0, 'Transportation': 0, 'Other Costs': 0 };
+            let grandTotal = 0;
+            expenses.forEach(exp => {
+                const amt = Number(exp.amount) || 0;
+                if (totals[exp.category] !== undefined) totals[exp.category] += amt;
+                grandTotal += amt;
+            });
+
+            // Update Summary Cards
+            document.getElementById('sum-total').textContent = formatINR(grandTotal);
+            document.getElementById('entry-count').textContent = `${expenses.length} ${expenses.length === 1 ? 'entry' : 'entries'} recorded`;
+            Object.keys(totals).forEach(cat => {
+                const el = document.getElementById(`sum-${cat}`);
+                if (el) el.textContent = formatINR(totals[cat]);
+            });
+
+            // Update Visual Stacked Bar Chart
+            const bar = document.getElementById('stacked-bar');
+            const legend = document.getElementById('chart-legend');
+            if (grandTotal === 0) {
+                bar.innerHTML = '';
+                legend.innerHTML = '<div class="text-xs text-slate-400 col-span-5">Add expenses to view breakdown.</div>';
+            } else {
+                bar.innerHTML = Object.keys(totals).map(cat => {
+                    const pct = (totals[cat] / grandTotal) * 100;
+                    if (pct <= 0) return '';
+                    return `<div class="${CATEGORY_META[cat].color} h-full transition-all duration-300" style="width: ${pct}%" title="${cat}: ${formatINR(totals[cat])} (${pct.toFixed(1)}%)"></div>`;
+                }).join('');
+
+                legend.innerHTML = Object.keys(totals).map(cat => {
+                    const pct = grandTotal > 0 ? ((totals[cat] / grandTotal) * 100).toFixed(1) : '0.0';
+                    return `
+                        <div class="flex items-center gap-2 text-xs">
+                            <span class="w-2.5 h-2.5 rounded-full ${CATEGORY_META[cat].color} shrink-0"></span>
+                            <div class="truncate">
+                                <span class="font-semibold text-slate-700">${cat}</span>
+                                <span class="text-slate-400 ml-1">${pct}%</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Filter rows for table
+            const filtered = expenses.filter(exp => {
+                const matchCat = activeFilter === 'All' || exp.category === activeFilter;
+                const matchSearch = !query ||
+                    exp.item.toLowerCase().includes(query) ||
+                    exp.category.toLowerCase().includes(query) ||
+                    (exp.transport || '').toLowerCase().includes(query);
+                return matchCat && matchSearch;
+            });
+
+            const tbody = document.getElementById('expense-table-body');
+            const emptyState = document.getElementById('empty-state');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                tbody.innerHTML = filtered.map(exp => {
+                    const meta = CATEGORY_META[exp.category] || CATEGORY_META['Other Costs'];
+                    return `
+                        <tr class="hover:bg-slate-50/80 transition-colors">
+                            <td class="py-3 px-4 text-xs font-medium text-slate-600 whitespace-nowrap">${exp.date}</td>
+                            <td class="py-3 px-4 whitespace-nowrap">
+                                <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full border ${meta.badge}">
+                                    ${exp.category} <span class="opacity-75 font-normal">(${meta.kn})</span>
+                                </span>
+                            </td>
+                            <td class="py-3 px-4 text-sm font-medium text-slate-900">${escapeHtml(exp.item)}</td>
+                            <td class="py-3 px-4 text-xs text-slate-600">${escapeHtml(exp.transport || '—')}</td>
+                            <td class="py-3 px-4 text-sm font-bold text-slate-900 text-right whitespace-nowrap">${formatINR(exp.amount)}</td>
+                            <td class="no-print py-3 px-4 text-center whitespace-nowrap">
+                                <button onclick="editExpense('${exp.id}')" class="p-1.5 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="Edit">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="deleteExpense('${exp.id}')" class="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="Delete">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+            lucide.createIcons();
+        }
+
+        // Escape HTML helper for security
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // Modal Add/Edit Logic
+        function openExpenseModal(id = null) {
+            const modal = document.getElementById('expense-modal');
+            const title = document.getElementById('modal-title');
+            document.getElementById('expense-form').reset();
+            document.getElementById('exp-id').value = '';
+
+            if (id) {
+                const exp = expenses.find(x => x.id === id);
+                if (!exp) return;
+                title.textContent = 'Edit Expense';
+                document.getElementById('exp-id').value = exp.id;
+                document.getElementById('exp-date').value = exp.date;
+                document.getElementById('exp-category').value = exp.category;
+                document.getElementById('exp-item').value = exp.item;
+                document.getElementById('exp-transport').value = exp.transport === '—' ? '' : exp.transport;
+                document.getElementById('exp-amount').value = exp.amount;
+            } else {
+                title.textContent = 'Add New Expense';
+                document.getElementById('exp-date').value = new Date().toISOString().split('T')[0];
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function closeExpenseModal() {
+            document.getElementById('expense-modal').classList.add('hidden');
+        }
+
+        function saveExpense(e) {
+            e.preventDefault();
+            const id = document.getElementById('exp-id').value;
+            const entry = {
+                id: id || String(Date.now()),
+                date: document.getElementById('exp-date').value,
+                category: document.getElementById('exp-category').value,
+                item: document.getElementById('exp-item').value.trim(),
+                transport: document.getElementById('exp-transport').value.trim() || '—',
+                amount: Number(document.getElementById('exp-amount').value)
+            };
+
+            if (id) {
+                const idx = expenses.findIndex(x => x.id === id);
+                if (idx !== -1) expenses[idx] = entry;
+                showToast('Expense updated successfully');
+            } else {
+                expenses.unshift(entry);
+                showToast('New expense added to tracker');
+            }
+
+            saveExpensesToStorage();
+            renderExpenses();
+            closeExpenseModal();
+        }
+
+        function editExpense(id) {
+            openExpenseModal(id);
+        }
+
+        function deleteExpense(id) {
+            expenses = expenses.filter(x => x.id !== id);
+            saveExpensesToStorage();
+            renderExpenses();
+            showToast('Expense removed');
+        }
+
+        function resetSampleData() {
+            expenses = [...DEFAULT_EXPENSES];
+            saveExpensesToStorage();
+            activeFilter = 'All';
+            document.getElementById('search-input').value = '';
+            setFilter('All');
+            showToast('Reset to default 8 sample entries (₹15,150)');
+        }
+
+        function exportCSV() {
+            const headers = ['Date', 'Category', 'Item & Description', 'Transport Details', 'Amount (INR)'];
+            const rows = expenses.map(e => [
+                e.date,
+                e.category,
+                `"${(e.item || '').replace(/"/g, '""')}"`,
+                `"${(e.transport || '').replace(/"/g, '""')}"`,
+                e.amount
+            ]);
+            const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Amargol_Farm_Expenses_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Exported expenses to CSV');
+        }
+
+        // Transport Cost Estimator
+        function calcTransport() {
+            const km = Number(document.getElementById('est-km').value) || 0;
+            const rate = Number(document.getElementById('est-rate').value) || 0;
+            const extra = Number(document.getElementById('est-extra').value) || 0;
+            const total = Math.round(km * rate + extra);
+            document.getElementById('est-total').textContent = formatINR(total);
+            return { km, rate, extra, total };
+        }
+
+        function addEstimateToTracker() {
+            const desc = document.getElementById('est-desc').value.trim() || 'Transport Trip';
+            const { km, rate, extra, total } = calcTransport();
+            if (total <= 0) {
+                showToast('Please enter valid distance and rate', 'error');
+                return;
+            }
+            const extraText = extra > 0 ? `, +₹${extra} toll/load` : '';
+            expenses.unshift({
+                id: String(Date.now()),
+                date: new Date().toISOString().split('T')[0],
+                category: 'Transportation',
+                item: desc,
+                transport: `${km} km @ ₹${rate}/km${extraText}`,
+                amount: total
+            });
+            saveExpensesToStorage();
+            renderExpenses();
+            switchTab('expenses');
+            showToast(`Added ${formatINR(total)} transport cost to tracker`);
+        }
+
+        // Feedback Form & Log
+        function submitFeedback(e) {
+            e.preventDefault();
+            const ease = document.querySelector('input[name="ease"]:checked').value;
+            const unclear = document.getElementById('fb-unclear').value.trim() || 'None';
+            const suggestions = document.getElementById('fb-suggestions').value.trim();
+            const name = document.getElementById('fb-name').value.trim();
+
+            feedbackList.unshift({
+                id: String(Date.now()),
+                ease,
+                unclear,
+                suggestions,
+                name,
+                date: new Date().toISOString().split('T')[0]
+            });
+
+            localStorage.setItem(STORAGE_FEEDBACK, JSON.stringify(feedbackList));
+            document.getElementById('feedback-form').reset();
+            renderFeedback();
+            showToast('Thank you! Feedback saved locally.');
+        }
+
+        function renderFeedback() {
+            const list = document.getElementById('feedback-list');
+            document.getElementById('fb-count').textContent = `${feedbackList.length} ${feedbackList.length === 1 ? 'entry' : 'entries'}`;
+
+            if (feedbackList.length === 0) {
+                list.innerHTML = '<div class="text-xs text-slate-400 text-center py-8">No feedback submitted yet.</div>';
+                return;
+            }
+
+            list.innerHTML = feedbackList.map(fb => {
+                const badgeColor = fb.ease === 'Easy to Use'
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : fb.ease === 'Needs Help'
+                        ? 'bg-amber-50 text-amber-800 border-amber-200'
+                        : 'bg-rose-50 text-rose-700 border-rose-200';
+                return `
+                    <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/50 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${badgeColor}">${escapeHtml(fb.ease)}</span>
+                            <span class="text-[11px] text-slate-400">${fb.date}</span>
+                        </div>
+                        <p class="text-xs text-slate-800 leading-relaxed">${escapeHtml(fb.suggestions)}</p>
+                        <div class="text-[11px] text-slate-500 flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200/60">
+                            <span>Unclear field: <strong class="text-slate-700">${escapeHtml(fb.unclear)}</strong></span>
+                            <span>By: <strong class="text-slate-700">${escapeHtml(fb.name)}</strong></span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+    </script>
+</body>
+</html>
